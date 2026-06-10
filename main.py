@@ -1,63 +1,71 @@
-from ocean import get_similar_companies 
-from prospeo import get_executives,enrich_person
+from ocean import get_similar_companies
+from prospeo import get_executives, enrich_person
 from brevo import send_email
-domain=input("Enter the domain name:")
-companies=get_similar_companies(domain)
-companies = companies[:2]
+
+domain = input("Enter the domain name: ")
+
+companies = get_similar_companies(domain)
+companies = companies[:1]
+
 for company in companies:
- executives= get_executives(company)
 
- if not executives:
-    print("No executives found or rate limited")
-    continue
- print(f"\nCompany:{company}")
- for executive in executives:
-    email = enrich_person(
-        executive["person_id"]
-    )
+    executives = get_executives(company)
 
-    print({
-    "name": executive["name"],
-    "role": executive["role"],
-    "email": email
- })
+    if not executives:
+        print("No executives found or rate limited")
+        continue
 
- if email:
+    print(f"\nCompany: {company}")
 
-    subject = "Introduction from Namitha Solutions"
+    for executive in executives:
 
-    html_content = f"""
-    <h3>Hi {executive['name']},</h3>
+        email = enrich_person(
+            executive["person_id"]
+        )
 
-    <p>
-    I came across {company} and wanted to connect regarding potential opportunities.
-    </p>
+        print({
+            "name": executive["name"],
+            "role": executive["role"],
+            "email": email
+        })
 
-    <p>
-    Looking forward to hearing from you.
-    </p>
+        if email:
 
-    <p>
-    Regards,<br>
-    Namitha
-    </p>
-    """
-    print(f"Name: {executive['name']}")
-    print(f"Email: {email}")
+            subject = "Introduction from Namitha Solutions"
 
-    choice = input("Send email? (y/n): ")
+            html_content = f"""
+            <h3>Hi {executive['name']},</h3>
 
-    if choice.lower() == "y":
+            <p>
+            I came across {company} and wanted to connect regarding potential opportunities.
+            </p>
 
-     print(f"Sending email to {email}")
+            <p>
+            Looking forward to hearing from you.
+            </p>
 
-     result = send_email(
-        email,
-        subject,
-        html_content
-     )
+            <p>
+            Regards,<br>
+            Namitha
+            </p>
+            """
 
-     print("Email sent:", result)
+            print(f"\nName: {executive['name']}")
+            print(f"Email: {email}")
 
-    else:
-     print("Skipped")
+            choice = input("Send email? (y/n): ")
+
+            if choice.lower() == "y":
+
+                print(f"Sending email to {email}")
+
+                result = send_email(
+                    email,
+                    subject,
+                    html_content
+                )
+
+                print("Email sent:", result)
+
+            else:
+                print("Skipped")
